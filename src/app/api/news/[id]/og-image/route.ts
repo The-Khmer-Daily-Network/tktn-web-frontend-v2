@@ -1,6 +1,6 @@
 import { getApiBaseUrl, isApiConfigured, readApiJson } from "@/lib/api-url";
 import {
-  articlePageFetchInit,
+  cachedFetchInit,
   ogImageCacheControl,
 } from "@/utils/articlePageCache";
 
@@ -38,7 +38,7 @@ async function fetchNewsCover(idParam: string): Promise<string> {
       headers: {
         Accept: "application/json",
       },
-      ...articlePageFetchInit(),
+      ...cachedFetchInit(3600),
     });
     if (!response.ok) return DEFAULT_IMAGE;
 

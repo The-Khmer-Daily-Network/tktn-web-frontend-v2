@@ -1,8 +1,6 @@
 /**
- * ISR windows — CDN serves cached HTML; admin save + SEO revalidate hook clear stale content.
+ * Article pages always read the API. Sitemap fetches keep a one-hour window.
  */
-/** Editors purge a page on save, so the ISR window can stay long. */
-export const ARTICLE_PAGE_REVALIDATE_SECONDS = 3600;
 export const SITEMAP_REVALIDATE_SECONDS = 3600;
 
 export function cachedFetchInit(revalidateSeconds: number): RequestInit {
@@ -13,7 +11,7 @@ export function cachedFetchInit(revalidateSeconds: number): RequestInit {
 }
 
 export function articlePageFetchInit(): RequestInit {
-  return cachedFetchInit(ARTICLE_PAGE_REVALIDATE_SECONDS);
+  return { cache: "no-store" };
 }
 
 export function ogImageCacheControl(): string {
