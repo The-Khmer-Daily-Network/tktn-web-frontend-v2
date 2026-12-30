@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { cache } from "react";
 import { getApiBaseUrl, isApiConfigured, readApiJson } from "@/lib/api-url";
@@ -10,6 +10,12 @@ import { renderInlineFormatting } from "@/utils/inlineFormatting";
 import { parseContentLines } from "@/utils/richTextFormat";
 import ArticleJsonLd from "./ArticleJsonLd";
 import NewsPageContent from "./NewsPageContent";
+import ArticleReader from "@/features/article/ArticleReader";
+import {
+  getArticleHref,
+  getArticleRouteParam,
+  parseNewsRouteParam,
+} from "@/utils/articleUrl";
 
 const SITE_BASE =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.thekhmertoday.news";
@@ -134,11 +140,9 @@ export async function generateMetadata({
 
   const apiBase = getApiBaseUrl();
 
-  // Support explicit video route: /news/v-123
-  const isVideoRoute = idParam.startsWith("v-");
-  const numericId = isVideoRoute
-    ? parseInt(idParam.slice(2), 10)
-    : parseInt(idParam, 10);
+  const parsedRoute = parseNewsRouteParam(idParam);
+  const isVideoRoute = parsedRoute?.isVideo ?? false;
+  const numericId = parsedRoute?.id ?? NaN;
 
   if (!isNaN(numericId)) {
     const news = isVideoRoute
@@ -156,7 +160,9 @@ export async function generateMetadata({
       const descriptionFallback =
         getFirstSentenceFromContent(news.content_blocks) || news.title;
       const description = news.subtitle || descriptionFallback;
-      const url = `${siteBase}/news/${isVideoRoute ? `v-${numericId}` : numericId}`;
+      const url = `${siteBase}${
+        isVideoRoute ? `/news/v-${numericId}` : getArticleHref(numericId, news.title)
+      }`;
 
       // Include title + description so search terms matching either can surface this URL
       const keywords = [
@@ -238,13 +244,12 @@ export default async function NewsPage({
 }) {
   const { id: idParam } = await params;
 
-  // If the route is numeric (/news/123 or /news/v-123) we SSR the article so Google sees the H1 + body in HTML.
+  // SSR article/video detail routes so Google sees the H1 + body in HTML.
   if (isApiConfigured()) {
     const apiBase = getApiBaseUrl();
-    const isVideoRoute = idParam.startsWith("v-");
-    const numericId = isVideoRoute
-      ? parseInt(idParam.slice(2), 10)
-      : parseInt(idParam, 10);
+    const parsedRoute = parseNewsRouteParam(idParam);
+    const isVideoRoute = parsedRoute?.isVideo ?? false;
+    const numericId = parsedRoute?.id ?? NaN;
 
     if (!isNaN(numericId)) {
       const news = isVideoRoute
@@ -252,6 +257,13 @@ export default async function NewsPage({
         : await getCachedArticle(apiBase, `/articles/${numericId}`);
 
       if (!news) notFound();
+
+      if (!isVideoRoute) {
+        const canonicalParam = getArticleRouteParam(numericId, news.title);
+        if (decodeURIComponent(idParam) !== canonicalParam) {
+          redirect(`/news/${canonicalParam}`);
+        }
+      }
 
       let imageUrl = `${SITE_BASE}/assets/TKDN_Logo/TKTN_Logo_Square.png`;
       if (news.cover) {
@@ -345,6 +357,10 @@ export default async function NewsPage({
               </figure>
             )}
 
+            <ArticleReader
+              articleId={`${isVideoRoute ? "v-" : ""}${numericId}`}
+              title={news.title}
+            >
             {/* SSR article body so Google can index it */}
             {Array.isArray(news.content_blocks) &&
               news.content_blocks.length > 0 && (
@@ -387,7 +403,7 @@ export default async function NewsPage({
                         return (
                           <p
                             key={pIdx}
-                            className="text-base text-gray-800 leading-relaxed wrap-anywhere"
+                            className="text-gray-800 wrap-anywhere"
                           >
                             {renderInlineFormatting(line.text)}
                           </p>
@@ -451,6 +467,7 @@ export default async function NewsPage({
                 ))}
               </div>
             )}
+            </ArticleReader>
           </article>
         </>
       );

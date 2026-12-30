@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { getFontStyle, getFontClassName } from "@/utils/font";
 import { renderInlineExcerpt, stripInlineFormatting } from "@/utils/inlineFormatting";
+import { getArticleHref } from "@/utils/articleUrl";
 
 // --- Types ---
 export interface ContentBlock {
@@ -227,7 +228,7 @@ export default function NationalNews({ initialData, loading: loadingProp }: Nati
             >
               {mobileTopFive.map((item) => (
                 <div key={item.id} className="min-w-full snap-start px-4 pb-5">
-                  <Link href={`/news/${item.id}`} className="block">
+                  <Link href={getArticleHref(item.id, item.title)} className="block">
                     <div className="relative w-full aspect-16/10 rounded-2xl overflow-hidden bg-gray-200">
                       {item.cover && (
                         <img
@@ -293,7 +294,7 @@ export default function NationalNews({ initialData, loading: loadingProp }: Nati
             {mobileRemainderFirstFour.map((article) => (
               <Link
                 key={article.id}
-                href={`/news/${article.id}`}
+                href={getArticleHref(article.id, article.title)}
                 className="flex items-center gap-4 py-4 border-b border-gray-200 last:border-b-0"
               >
                 <div className="min-w-0 flex-1">
@@ -331,7 +332,7 @@ export default function NationalNews({ initialData, loading: loadingProp }: Nati
       <div className="hidden sm:flex flex-col lg:flex-row lg:gap-6 gap-5 mb-6 lg:mb-8">
         {/* ——— Big news (hero) ——— */}
         <Link
-          href={`/news/${featuredArticle.id}`}
+          href={getArticleHref(featuredArticle.id, featuredArticle.title)}
           className="lg:flex-2 flex flex-col cursor-pointer hover:opacity-95 transition-opacity group min-w-0"
         >
           <div className="relative w-full aspect-16/10 lg:min-h-[280px] rounded-xl overflow-hidden bg-gray-200">
@@ -379,7 +380,7 @@ export default function NationalNews({ initialData, loading: loadingProp }: Nati
               return (
                 <Link
                   key={article.id}
-                  href={`/news/${article.id}`}
+                  href={getArticleHref(article.id, article.title)}
                   className="flex flex-row gap-4 cursor-pointer hover:opacity-90 transition-opacity min-w-0 border-b border-gray-200 last:border-b-0 py-4 last:pb-0"
                 >
                   <div className="flex-1 flex flex-col justify-center min-w-0">
@@ -430,7 +431,7 @@ export default function NationalNews({ initialData, loading: loadingProp }: Nati
             {mobileRemainderLastSix.map((article) => (
               <Link
                 key={article.id}
-                href={`/news/${article.id}`}
+                href={getArticleHref(article.id, article.title)}
                 className="block cursor-pointer hover:opacity-90 transition-opacity"
               >
                 <div className="relative w-full aspect-16/10 rounded-xl overflow-hidden bg-gray-200">
@@ -466,7 +467,7 @@ export default function NationalNews({ initialData, loading: loadingProp }: Nati
               return (
                 <Link
                   key={article.id}
-                  href={`/news/${article.id}`}
+                  href={getArticleHref(article.id, article.title)}
                   className="flex flex-row gap-3 md:gap-4 cursor-pointer hover:opacity-90 transition-opacity pt-4 md:pt-0 min-w-0 first:pt-0"
                 >
                   <div className="relative w-[120px] min-[400px]:w-[140px] md:w-[160px] h-[90px] sm:h-[100px] md:h-[110px] shrink-0 rounded-xl overflow-hidden bg-gray-200 group">

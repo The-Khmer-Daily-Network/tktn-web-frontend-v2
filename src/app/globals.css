@@ -1,9 +1,37 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f8f9;
+  --foreground: #1d2229;
+  --surface: #ffffff;
+  --surface-muted: #f3f4f6;
+  --surface-hover: #eef1f4;
+  --border: #e5e7eb;
+  --text-primary: #1d2229;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --brand: #085c9c;
+  --brand-text: #085c9c;
+  --search-bg: rgba(29, 34, 41, 0.0314);
   --font-khmer: "Inter Khmer", var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+html.dark {
+  --background: #10141a;
+  --foreground: #e8eaed;
+  --surface: #181d24;
+  --surface-muted: #1f252e;
+  --surface-hover: #262d38;
+  --border: #2c3440;
+  --text-primary: #f3f4f6;
+  --text-secondary: #c3c9d2;
+  --text-muted: #9aa3af;
+  --brand: #085c9c;
+  --brand-text: #6eb4ea;
+  --search-bg: #1f252e;
+  color-scheme: dark;
 }
 
 /* Load AKbalthom Techno font (legacy/fallback) */
@@ -54,17 +82,139 @@
   --font-poppins: var(--font-poppins);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+.header-search-trigger,
+.header-search-field {
+  background: var(--search-bg);
+  color: var(--text-primary);
+}
+
+.header-search-trigger:hover,
+.header-search-field {
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+}
+
+.site-logo-dark {
+  display: none;
+}
+
+html.dark .site-logo-light {
+  display: none;
+}
+
+html.dark .site-logo-dark {
+  display: block;
+}
+
+html.dark header {
+  box-shadow: 0 1px 0 var(--border);
+}
+
+/* Article share icon: circle at rest, brand fill on hover/open */
+.share-trigger-icon {
+  border-color: #d1d5db;
+  color: #1d2229;
+}
+
+.group:hover .share-trigger-icon,
+.share-trigger-icon.is-open {
+  border-color: #085c9c;
+  background: #085c9c;
+  color: #ffffff;
+}
+
+html.dark .share-trigger-icon {
+  border-color: #4b5563;
+  color: #f3f4f6;
+}
+
+html.dark .group:hover .share-trigger-icon,
+html.dark .share-trigger-icon.is-open {
+  border-color: #6eb4ea;
+  background: #6eb4ea;
+  color: #10141a;
+}
+
+/* Clean dark-mode remaps for the existing public UI colors */
+html.dark .bg-white,
+html.dark .bg-\[\#ffffff\],
+html.dark .bg-white\/50,
+html.dark .bg-\[\#ffffff\]\/50 {
+  background-color: var(--surface);
+}
+
+html.dark .bg-gray-50,
+html.dark .bg-\[gray-50\],
+html.dark .bg-gray-100 {
+  background-color: var(--surface-muted);
+}
+
+html.dark .bg-gray-200,
+html.dark .bg-gray-300 {
+  background-color: #2a313c;
+}
+
+html.dark .bg-\[\#273C8F\]\/10,
+html.dark .bg-\[\#085C9C\]\/10,
+html.dark .bg-\[\#085C9C\]\/5 {
+  background-color: rgba(110, 180, 234, 0.12);
+}
+
+html.dark .hover\:bg-gray-50:hover,
+html.dark .hover\:bg-gray-100:hover,
+html.dark .hover\:bg-blue-50:hover {
+  background-color: var(--surface-hover);
+}
+
+html.dark .text-\[\#1D2229\],
+html.dark .text-\[\#111827\],
+html.dark .text-gray-900,
+html.dark .text-blue-900 {
+  color: var(--text-primary);
+}
+
+html.dark .text-gray-800,
+html.dark .text-gray-700,
+html.dark .text-gray-600 {
+  color: var(--text-secondary);
+}
+
+html.dark .text-gray-500,
+html.dark .text-gray-400,
+html.dark .placeholder-gray-400::placeholder {
+  color: var(--text-muted);
+}
+
+html.dark .text-\[\#085C9C\],
+html.dark .text-\[\#085c9c\],
+html.dark .text-\[\#273C8F\],
+html.dark .text-blue-700,
+html.dark .hover\:text-\[\#085C9C\]:hover,
+html.dark .hover\:text-\[\#085c9c\]:hover,
+html.dark .hover\:text-blue-800:hover {
+  color: var(--brand-text);
+}
+
+html.dark .border-gray-200,
+html.dark .border-gray-300,
+html.dark .border-blue-900,
+html.dark .divide-gray-200 {
+  border-color: var(--border);
+}
+
+html.dark .article-readable-body a {
+  color: var(--brand-text);
 }
 
 * {
@@ -120,6 +270,14 @@ body {
   background: #9ca3af;
 }
 
+html.dark .thin-scrollbar {
+  scrollbar-color: #4b5563 transparent;
+}
+
+html.dark .thin-scrollbar::-webkit-scrollbar-thumb {
+  background: #4b5563;
+}
+
 /* Hide scrollbar but keep scroll (mouse wheel / touch still work) */
 .scrollbar-hidden {
   scrollbar-width: none;
@@ -127,6 +285,25 @@ body {
 }
 .scrollbar-hidden::-webkit-scrollbar {
   display: none;
+}
+
+/* Article reader: default size is comfortable, A-/A+ can change it */
+.article-readable-body {
+  --article-font-size: 20px;
+}
+.article-readable-body p,
+.article-readable-body blockquote,
+.article-readable-body li {
+  font-size: var(--article-font-size);
+  line-height: 1.75;
+}
+.article-readable-body h2 {
+  font-size: calc(var(--article-font-size) + 6px);
+  line-height: 1.4;
+}
+.article-readable-body h3 {
+  font-size: calc(var(--article-font-size) + 3px);
+  line-height: 1.4;
 }
 
 /* TipTap editor placeholder */

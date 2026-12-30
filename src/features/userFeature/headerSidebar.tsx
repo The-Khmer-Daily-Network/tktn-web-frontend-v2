@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Menu, X, ChevronDown, Search } from "lucide-react";
-import TKTNLogo from "@/assets/TKDN_Logo/TKTN_Logo_Big.png";
+import SiteLogo from "@/components/SiteLogo";
+import ThemeToggle from "@/components/ThemeToggle";
 import { getCategories } from "@/services/category";
 import { categoryNameToSlug } from "@/utils/slug";
 import type { Category } from "@/types/category";
@@ -36,6 +36,7 @@ export default function HeaderSidebar() {
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isFetchingCategoriesRef = useRef(false);
   const lastScrollYRef = useRef(0);
+  const headerScrollLockUntilRef = useRef(0);
 
   // Handle search button click - expand search input
   const handleSearchClick = () => {
@@ -190,6 +191,13 @@ export default function HeaderSidebar() {
 
     const onScroll = () => {
       const y = window.scrollY || 0;
+      const now = Date.now();
+
+      // Ignore the extra scroll events caused by the header height animation.
+      if (now < headerScrollLockUntilRef.current) {
+        lastScrollYRef.current = y;
+        return;
+      }
 
       if (y <= 10) {
         setHideMobileTopHeader(false);
@@ -200,15 +208,18 @@ export default function HeaderSidebar() {
       const prev = lastScrollYRef.current;
       const delta = y - prev;
 
-      if (Math.abs(delta) < 8) return;
+      if (Math.abs(delta) < 16) return;
 
-      if (delta > 0) {
-        setHideMobileTopHeader(true);
-      } else {
-        setHideMobileTopHeader(false);
+      const nearBottom =
+        y + window.innerHeight >= document.documentElement.scrollHeight - 48;
+      if (nearBottom) {
+        lastScrollYRef.current = y;
+        return;
       }
 
+      setHideMobileTopHeader(delta > 0);
       lastScrollYRef.current = y;
+      headerScrollLockUntilRef.current = now + 280;
     };
 
     lastScrollYRef.current = window.scrollY || 0;
@@ -229,7 +240,7 @@ export default function HeaderSidebar() {
   if (!mounted) {
     return (
       <header
-        className="h-16 bg-white border-b border-gray-200 animate-pulse w-full"
+        className="h-[72px] bg-white border-b border-gray-200 animate-pulse w-full"
         aria-hidden="true"
       />
     );
@@ -270,7 +281,7 @@ export default function HeaderSidebar() {
       <div
         className={[
           "w-full bg-white transition-[height] duration-200 ease-out",
-          hideMobileTopHeader ? "md:h-[65px] h-0 overflow-hidden" : "h-[65px]",
+          hideMobileTopHeader ? "md:h-[72px] h-0 overflow-hidden" : "h-[72px]",
         ].join(" ")}
       >
         <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
@@ -291,14 +302,12 @@ export default function HeaderSidebar() {
             </button> */}
 
             {/* Logo */}
-            <Link href="/home" className="shrink-0 cursor-pointer">
-              <Image
-                src={TKTNLogo}
-                alt="The Khmer Today Logo"
-                width={120}
-                height={65}
-                className="h-[60px] w-auto object-contain"
+            <Link href="/home" className="inline-flex shrink-0 items-center cursor-pointer">
+              <SiteLogo
                 priority
+                width={128}
+                height={48}
+                imgClassName="h-[48px] w-auto object-contain"
               />
             </Link>
 
@@ -307,24 +316,12 @@ export default function HeaderSidebar() {
               {!isSearchExpanded ? (
                 <button
                   onClick={handleSearchClick}
-                  className="flex items-center justify-between h-[40px] rounded-[50px] transition-all duration-200 font-poppins cursor-pointer"
+                  className="header-search-trigger flex items-center justify-between h-[40px] rounded-[50px] transition-all duration-200 font-poppins cursor-pointer"
                   style={{
-                    backgroundColor: "rgba(29, 34, 41, 0.0314)",
                     fontSize: "12px",
-                    color: "#1D2229",
                     width: "300px",
                     paddingLeft: "16px",
                     paddingRight: "1px",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = "white";
-                    e.currentTarget.style.boxShadow =
-                      "0 0 5px rgba(29, 34, 41, 0.3)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor =
-                      "rgba(29, 34, 41, 0.0314)";
-                    e.currentTarget.style.boxShadow = "none";
                   }}
                 >
                   <span>Search News "The Khmer Today"</span>
@@ -346,12 +343,9 @@ export default function HeaderSidebar() {
                   style={{ width: "450px" }}
                 >
                   <div
-                    className="flex items-center justify-between h-[40px] rounded-[50px] transition-all duration-200 font-poppins"
+                    className="header-search-field flex items-center justify-between h-[40px] rounded-[50px] transition-all duration-200 font-poppins"
                     style={{
-                      backgroundColor: "white",
-                      boxShadow: "0 0 5px rgba(29, 34, 41, 0.3)",
                       fontSize: "12px",
-                      color: "#1D2229",
                       width: "300px",
                       paddingLeft: "16px",
                       paddingRight: "1px",
@@ -479,34 +473,41 @@ export default function HeaderSidebar() {
                 />
               </a>
             </div>
+            <ThemeToggle />
           </nav>
 
-          {/* Mobile Search Button (replaces burger on mobile) */}
-          <button
-            className="md:hidden p-2 text-[#1D2229] transition-colors"
-            onClick={() => {
-              setIsSearchExpanded(true);
-              setIsMobileMenuOpen(false);
-              setTimeout(() => searchInputRef.current?.focus(), 0);
-            }}
-            aria-label="Search"
-            type="button"
-          >
-            <Search size={22} />
-          </button>
+          <div className="flex items-center gap-1 md:hidden">
+            {/* Mobile Search Button (replaces burger on mobile) */}
+            <button
+              className="p-2 text-[#1D2229] transition-colors"
+              onClick={() => {
+                setIsSearchExpanded(true);
+                setIsMobileMenuOpen(false);
+                setTimeout(() => searchInputRef.current?.focus(), 0);
+              }}
+              aria-label="Search"
+              type="button"
+            >
+              <Search size={22} />
+            </button>
+            <ThemeToggle className="h-9 w-9" />
+          </div>
 
           {/* Tablet Menu Button (keep old behavior on tablet only) */}
-          <button
-            className="hidden md:block lg:hidden p-2 text-[#1D2229] transition-colors"
-            onClick={() => {
-              setIsMobileMenuOpen(!isMobileMenuOpen);
-              setIsSearchExpanded(false);
-            }}
-            aria-label="Toggle menu"
-            type="button"
-          >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          <div className="hidden md:flex lg:hidden items-center gap-1">
+            <button
+              className="p-2 text-[#1D2229] transition-colors"
+              onClick={() => {
+                setIsMobileMenuOpen(!isMobileMenuOpen);
+                setIsSearchExpanded(false);
+              }}
+              aria-label="Toggle menu"
+              type="button"
+            >
+              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+            <ThemeToggle />
+          </div>
         </div>
       </div>
 
