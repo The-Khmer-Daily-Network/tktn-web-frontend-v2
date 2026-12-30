@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { getFontStyle, getFontClassName } from "@/utils/font";
 import { renderInlineExcerpt, stripInlineFormatting } from "@/utils/inlineFormatting";
+import { getArticleHref } from "@/utils/articleUrl";
 // ANIMATION: uncomment to re-enable per-item reveal
 import RevealItem from "@/components/RevealItem";
 
@@ -178,7 +179,7 @@ export default function NewsDashboard({ initialData, loading: loadingProp }: New
   return (
     <div className="w-full space-y-6">
       {mainArticle && (
-        <Link href={`/news/${mainArticle.id}`} className="w-full block">
+        <Link href={getArticleHref(mainArticle.id, mainArticle.title)} className="w-full block">
           <article className="w-full">
             <div className="cursor-pointer hover:opacity-95 transition-opacity sm:hidden">
               <div className="relative w-full rounded-lg overflow-hidden bg-gray-200">
@@ -292,7 +293,7 @@ export default function NewsDashboard({ initialData, loading: loadingProp }: New
           {displayedArticles.map((article, index) => (
             <RevealItem key={article.id} delayMs={index * 30}>
               <Link
-                href={`/news/${article.id}`}
+                href={getArticleHref(article.id, article.title)}
                 className="cursor-pointer hover:opacity-90 transition-opacity"
               >
                 {/* Mobile list style (CNA-like) */}
@@ -372,7 +373,7 @@ export default function NewsDashboard({ initialData, loading: loadingProp }: New
           {mobileMoreGridArticles.map((article) => (
             <Link
               key={article.id}
-              href={`/news/${article.id}`}
+              href={getArticleHref(article.id, article.title)}
               className="cursor-pointer hover:opacity-90 transition-opacity"
             >
               <div className="w-full">
@@ -411,7 +412,7 @@ export default function NewsDashboard({ initialData, loading: loadingProp }: New
           {mobileMoreListArticles.map((article) => (
             <Link
               key={article.id}
-              href={`/news/${article.id}`}
+              href={getArticleHref(article.id, article.title)}
               className="cursor-pointer hover:opacity-90 transition-opacity"
             >
               <div className="flex items-center gap-4 py-4 border-b border-t border-gray-200">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { getNews } from "@/services/news";
 import { getArticleById } from "@/services/article";
@@ -18,9 +18,16 @@ import { getFontStyle, getFontClassName } from "@/utils/font";
 import { getFirstSentenceFromContent } from "@/utils/article";
 import { renderInlineExcerpt, renderInlineFormatting, stripInlineFormatting } from "@/utils/inlineFormatting";
 import { parseContentLines } from "@/utils/richTextFormat";
+import ArticleReader from "@/features/article/ArticleReader";
+import {
+  getArticleHref,
+  getArticleRouteParam,
+  parseNewsRouteParam,
+} from "@/utils/articleUrl";
 
 export default function NewsPageContent() {
   const params = useParams();
+  const router = useRouter();
   const idParam = params?.id as string;
   const [news, setNews] = useState<News[]>([]);
   const [singleNews, setSingleNews] = useState<News | null>(null);
@@ -114,25 +121,24 @@ export default function NewsPageContent() {
         return;
       }
 
+      const parsedRoute = parseNewsRouteParam(idParam);
+
       // Handle explicit video detail route: /news/v-123
-      if (idParamLower.startsWith("v-")) {
-        const numericId = parseInt(idParamLower.slice(2), 10);
-        if (!isNaN(numericId)) {
-          try {
-            const videoResponse = await getVideoById(numericId);
-            if (abortControllerRef.current?.signal.aborted) return;
-            if (videoResponse.success && videoResponse.data) {
-              setSingleNews(videoResponse.data as unknown as News);
-              setIsNewsDetail(true);
-              setCategory(null);
-              setNews([]);
-              setLoading(false);
-              isFetchingRef.current = false;
-              return;
-            }
-          } catch (err) {
-            if (err instanceof Error && err.name === "AbortError") return;
+      if (parsedRoute?.isVideo) {
+        try {
+          const videoResponse = await getVideoById(parsedRoute.id);
+          if (abortControllerRef.current?.signal.aborted) return;
+          if (videoResponse.success && videoResponse.data) {
+            setSingleNews(videoResponse.data as unknown as News);
+            setIsNewsDetail(true);
+            setCategory(null);
+            setNews([]);
+            setLoading(false);
+            isFetchingRef.current = false;
+            return;
           }
+        } catch (err) {
+          if (err instanceof Error && err.name === "AbortError") return;
         }
       }
 
@@ -141,14 +147,18 @@ export default function NewsPageContent() {
         return;
       }
 
-      // Try to parse as number first (for /news/123 routes)
-      const numericId = parseInt(idParam, 10);
-      if (!isNaN(numericId)) {
-        // Numeric IDs are treated as article detail routes
+      if (parsedRoute && !parsedRoute.isVideo) {
         try {
-          const articleResponse = await getArticleById(numericId);
+          const articleResponse = await getArticleById(parsedRoute.id);
           if (abortControllerRef.current?.signal.aborted) return;
           if (articleResponse.success && articleResponse.data) {
+            const canonicalParam = getArticleRouteParam(
+              parsedRoute.id,
+              articleResponse.data.title,
+            );
+            if (decodeURIComponent(idParam) !== canonicalParam) {
+              router.replace(`/news/${canonicalParam}`);
+            }
             setSingleNews(articleResponse.data as unknown as News);
             setIsNewsDetail(true);
             setCategory(null);
@@ -176,8 +186,9 @@ export default function NewsPageContent() {
       
       let foundCategory: Category | null = null;
       let foundCategoryId: number | null = null;
+      const numericId = parseInt(idParam, 10);
 
-      if (!isNaN(numericId)) {
+      if (!isNaN(numericId) && String(numericId) === idParam.trim()) {
         // It's a numeric ID - check categories
         const found = response.categories.find((cat) => cat.id === numericId);
         if (found) {
@@ -624,7 +635,11 @@ export default function NewsPageContent() {
 
   // Generate SEO metadata based on page content
   const getSEOMetadata = () => {
-    const currentUrl = `${siteBase}/news/${idParam}`;
+    const currentUrl = `${siteBase}${
+      singleNews
+        ? getArticleHref(singleNews.id, singleNews.title)
+        : `/news/${idParam}`
+    }`;
 
     if (isNewsDetail && singleNews) {
       // When no subtitle, use first sentence of body so meta description isn't just the title
@@ -811,6 +826,7 @@ export default function NewsPageContent() {
             </div>
           )}
 
+          <ArticleReader articleId={idParam} title={singleNews.title}>
           {/* Content Blocks with Middle Media */}
           {singleNews.content_blocks &&
             singleNews.content_blocks.length > 0 && (
@@ -872,7 +888,7 @@ export default function NewsPageContent() {
                           return (
                             <p
                               key={paraIndex}
-                              className={`text-base text-gray-800 leading-relaxed wrap-anywhere ${getFontClassName(plain)}`}
+                              className={`text-gray-800 wrap-anywhere ${getFontClassName(plain)}`}
                               style={getFontStyle(plain)}
                             >
                               {renderInlineFormatting(line.text)}
@@ -1091,6 +1107,7 @@ export default function NewsPageContent() {
               ))}
             </div>
           )}
+          </ArticleReader>
         </div>
       </>
     );
@@ -1148,7 +1165,7 @@ export default function NewsPageContent() {
               {news.map((article) => (
                 <Link
                   key={article.id}
-                  href={`/news/${article.id}`}
+                  href={getArticleHref(article.id, article.title)}
                   className="flex flex-row gap-4 cursor-pointer hover:opacity-90 transition-opacity"
                 >
                   {/* Article Image */}
@@ -1227,7 +1244,7 @@ export default function NewsPageContent() {
               {news.map((article) => (
                 <Link
                   key={article.id}
-                  href={`/news/${article.id}`}
+                  href={getArticleHref(article.id, article.title)}
                   className="flex flex-col space-y-3 cursor-pointer hover:opacity-90 transition-opacity"
                 >
                   {/* Article Image */}

@@ -8,6 +8,7 @@ import { getArticles } from "@/services/article";
 import { getVideos } from "@/services/video";
 import { getCategories } from "@/services/category";
 import { categoryNameToSlug } from "@/utils/slug";
+import { getArticleHref } from "@/utils/articleUrl";
 import type { News } from "@/types/news";
 import type { Article } from "@/types/article";
 import type { Video } from "@/types/video";
@@ -637,7 +638,7 @@ export default function CategoryPage() {
                       href={
                         isVideoItem(item)
                           ? `/news/v-${item.id}`
-                          : `/news/${item.id}`
+                          : getArticleHref(item.id, item.title)
                       }
                       className="flex flex-col space-y-3 cursor-pointer hover:opacity-90 transition-opacity"
                     >
@@ -755,7 +756,7 @@ export default function CategoryPage() {
                         href={
                           isVideoItem(item)
                             ? `/news/v-${item.id}`
-                            : `/news/${item.id}`
+                            : getArticleHref(item.id, item.title)
                         }
                         className="flex flex-col space-y-3 cursor-pointer hover:opacity-90 transition-opacity"
                       >
@@ -875,7 +876,7 @@ export default function CategoryPage() {
               {news.map((article) => (
                 <Link
                   key={article.id}
-                  href={`/news/${article.id}`}
+                  href={getArticleHref(article.id, article.title)}
                   className="flex flex-row gap-4 cursor-pointer hover:opacity-90 transition-opacity"
                 >
                   {/* Article Image - Smaller on mobile (max-400px) */}
@@ -926,7 +927,7 @@ export default function CategoryPage() {
               {news.map((article) => (
                 <Link
                   key={article.id}
-                  href={`/news/${article.id}`}
+                  href={getArticleHref(article.id, article.title)}
                   className="flex flex-col space-y-3 cursor-pointer hover:opacity-90 transition-opacity"
                 >
                   {/* Article Image */}

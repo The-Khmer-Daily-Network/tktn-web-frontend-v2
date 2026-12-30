@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getApiBaseUrl, isApiConfigured, readApiJson } from "@/lib/api-url";
 import { categoryNameToSlug } from "@/utils/slug";
+import { getArticleHref } from "@/utils/articleUrl";
 import {
   cachedFetchInit,
   SITEMAP_REVALIDATE_SECONDS,
@@ -181,7 +182,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Fetch all news articles
   const allNews = await getAllNews();
   const newsPages: MetadataRoute.Sitemap = allNews.map((article: any) => ({
-    url: `${baseUrl}/news/${article.id}`,
+    url: `${baseUrl}${getArticleHref(article.id, article.title)}`,
     lastModified: new Date(article.updated_at || article.created_at),
     changeFrequency: "weekly" as const,
     priority: 0.8,

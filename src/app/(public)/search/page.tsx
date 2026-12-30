@@ -11,6 +11,7 @@ import { Play } from "lucide-react";
 import SEO from "@/components/SEO";
 import RevealItem from "@/components/RevealItem";
 import { renderInlineExcerpt } from "@/utils/inlineFormatting";
+import { getArticleHref } from "@/utils/articleUrl";
 
 /** Unified search result: article or video, sorted by date (latest first). */
 export type SearchResult = (Article | Video) & { date_time_post: string };
@@ -282,7 +283,7 @@ function SearchContent() {
                   delayMs={index * 5}
                 >
                   <Link
-                    href={isVideo(item) ? `/news/v-${item.id}` : `/news/${item.id}`}
+                    href={isVideo(item) ? `/news/v-${item.id}` : getArticleHref(item.id, item.title)}
                     className="flex flex-col space-y-3 cursor-pointer hover:opacity-90 transition-opacity"
                   >
                     {/* Cover / thumbnail; for videos without cover show placeholder with play icon */}

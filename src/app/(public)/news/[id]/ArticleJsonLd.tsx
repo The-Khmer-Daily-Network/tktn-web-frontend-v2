@@ -1,5 +1,6 @@
 import { categoryNameToSlug } from "@/utils/slug";
 import { getFirstSentenceFromContent } from "@/utils/article";
+import { getArticleHref } from "@/utils/articleUrl";
 
 type ContentBlock = { subtitle?: string | null; paragraph?: string };
 
@@ -40,7 +41,9 @@ export default function ArticleJsonLd({
   siteBase: string;
   imageUrl: string;
 }) {
-  const articleUrl = `${siteBase}/news/${isVideoRoute ? `v-${numericId}` : numericId}`;
+  const articleUrl = `${siteBase}${
+    isVideoRoute ? `/news/v-${numericId}` : getArticleHref(numericId, news.title)
+  }`;
   const descriptionFallback = getFirstSentenceFromContent(news.content_blocks) || news.title;
   const description = news.subtitle || descriptionFallback;
 

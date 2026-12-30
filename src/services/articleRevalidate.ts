@@ -28,7 +28,10 @@ export function getVideoRevalidatePath(videoId: number): string {
 }
 
 export async function revalidateArticleAfterSave(articleId: number): Promise<void> {
-  await revalidateArticlePaths([getArticleRevalidatePath(articleId)]);
+  await revalidateArticlePaths([
+    getArticleRevalidatePath(articleId),
+    `/news/article-${articleId}`,
+  ]);
 }
 
 export async function revalidateVideoAfterSave(videoId: number): Promise<void> {

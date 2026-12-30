@@ -5,7 +5,10 @@ import FooterFeature from "@/features/userFeature/footerFeature";
 
 function HeaderFallback() {
   return (
-    <header className="h-16 bg-white border-b border-gray-200 animate-pulse" aria-hidden="true" />
+    <header
+      className="h-[72px] bg-white border-b border-gray-200 animate-pulse dark:bg-[#181d24] dark:border-[#2c3440]"
+      aria-hidden="true"
+    />
   );
 }
 
