@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Poppins } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
-import { AuthProvider } from "@/contexts/AuthContext";
-import { AdvertisementProvider } from "@/contexts/AdvertisementContext";
 import GoogleAnalytics from "@/components/GoogleTagManager";
 import OrganizationStructuredData from "@/components/OrganizationStructuredData";
+import { AdvertisementProvider } from "@/contexts/AdvertisementContext";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -97,17 +99,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} antialiased`}
-        style={{ backgroundColor: "rgba(29, 34, 41, 0.0314)" }}
         suppressHydrationWarning
       >
+        <Script id="ktn-theme-init" strategy="beforeInteractive">
+          {`(function(){try{var k='ktn-theme';var t=localStorage.getItem(k);var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();`}
+        </Script>
         <GoogleAnalytics />
         <OrganizationStructuredData />
-        <AuthProvider>
-          <AdvertisementProvider>{children}</AdvertisementProvider>
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <AdvertisementProvider>{children}</AdvertisementProvider>
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

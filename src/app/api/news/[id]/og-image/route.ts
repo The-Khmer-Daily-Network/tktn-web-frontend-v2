@@ -3,6 +3,7 @@ import {
   cachedFetchInit,
   ogImageCacheControl,
 } from "@/utils/articlePageCache";
+import { parseNewsRouteParam } from "@/utils/articleUrl";
 
 const SITE_BASE =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.thekhmertoday.news";
@@ -24,11 +25,10 @@ function toAbsoluteUrl(url?: string | null): string {
 async function fetchNewsCover(idParam: string): Promise<string> {
   if (!isApiConfigured()) return DEFAULT_IMAGE;
 
-  const isVideoRoute = idParam.startsWith("v-");
-  const numericId = isVideoRoute
-    ? parseInt(idParam.slice(2), 10)
-    : parseInt(idParam, 10);
-  if (Number.isNaN(numericId)) return DEFAULT_IMAGE;
+  const parsedRoute = parseNewsRouteParam(idParam);
+  if (!parsedRoute) return DEFAULT_IMAGE;
+  const isVideoRoute = parsedRoute.isVideo;
+  const numericId = parsedRoute.id;
 
   const apiBase = getApiBaseUrl();
   const endpoint = isVideoRoute ? `/videos/${numericId}` : `/articles/${numericId}`;
